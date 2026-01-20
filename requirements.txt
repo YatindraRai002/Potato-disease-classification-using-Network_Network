@@ -1,0 +1,5 @@
+numpy==1.26.4
+matplotlib==3.8.4
+notebook>=7.0.0
+tensorflow==2.16.1
+tensorflow-model-optimization==0.8.0
