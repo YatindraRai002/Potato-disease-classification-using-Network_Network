@@ -14,7 +14,7 @@
 
 ---
 
-## 📖 Overview
+## Overview
 
 The classifier recognizes all 15 crop/disease folders in the PlantVillage dataset,
 including potato, tomato, and pepper diseases and healthy leaves. This helps the
