@@ -3,19 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@material-ui/core": "^4.11.4",
-    "@material-ui/icons": "^4.11.2",
-    "axios": "^0.21.1",
-    "material-ui-dropzone": "^3.5.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "framer-motion": "^6.5.1",
+    "lucide-react": "^0.468.0",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "react-scripts": "^4.0.3",
+    "react-scripts": "^5.0.1",
+    "tailwind-merge": "^2.6.0",
     "web-vitals": "^1.1.2"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
+    "tailwind:build": "tailwindcss -i ./src/tailwind.css -o ./src/tailwind.generated.css --minify",
+    "prestart": "npm run tailwind:build",
+    "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts start",
+    "prebuild": "npm run tailwind:build",
+    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts build",
+    "pretest": "npm run tailwind:build",
+    "test": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts test",
+    "typecheck": "tsc --noEmit",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -35,5 +41,14 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@testing-library/react": "^12.1.5",
+    "@types/node": "^16.18.11",
+    "@types/react": "^17.0.94",
+    "@types/react-dom": "^17.0.26",
+    "cross-env": "^7.0.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^4.9.5"
   }
 }

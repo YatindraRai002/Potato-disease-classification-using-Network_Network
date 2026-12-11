@@ -1,8 +1,10 @@
+import json
 from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import numpy as np
 from io import BytesIO
+from pathlib import Path
 from PIL import Image
 import tensorflow as tf
 import requests
@@ -23,15 +25,17 @@ app.add_middleware(
 
 endpoint = "http://localhost:8501/v1/models/potatoes_model:predict"
 
-CLASS_NAMES = ["Early Blight", "Late Blight", "Healthy"]
+LABELS_PATH = Path(__file__).resolve().parents[1] / "tf-lite-models" / "4.labels.json"
+CLASS_NAMES = json.loads(LABELS_PATH.read_text(encoding="utf-8"))
 
 @app.get("/ping")
 async def ping():
     return "Hello, I am alive"
 
-def read_file_as_image(data) -> np.ndarray:
-    image = np.array(Image.open(BytesIO(data)))
-    return image
+def read_file_as_image(data: bytes) -> np.ndarray:
+    with Image.open(BytesIO(data)) as image:
+        pixels = np.asarray(image.convert("RGB"))
+    return tf.image.resize(pixels, [224, 224]).numpy()
 
 @app.post("/predict")
 async def predict(
@@ -44,8 +48,14 @@ async def predict(
         "instances": img_batch.tolist()
     }
 
-    response = requests.post(endpoint, json=json_data)
+    response = requests.post(endpoint, json=json_data, timeout=30)
+    response.raise_for_status()
     prediction = np.array(response.json()["predictions"][0])
+    if prediction.shape != (len(CLASS_NAMES),):
+        raise ValueError(
+            f"TensorFlow Serving returned {prediction.size} scores for "
+            f"{len(CLASS_NAMES)} class labels"
+        )
 
     predicted_class = CLASS_NAMES[np.argmax(prediction)]
     confidence = np.max(prediction)

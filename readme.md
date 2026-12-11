@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🥔 Potato Disease Classification
+# 🥔 TuberGuard AI
 
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
@@ -8,7 +8,7 @@
 [![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
 [![GCP](https://img.shields.io/badge/GoogleCloud-%234285F4.svg?style=for-the-badge&logo=google-cloud&logoColor=white)](https://cloud.google.com/)
 
-**An End-to-End Machine Learning Pipeline for Agricultural Disease Detection**
+**AI-powered leaf disease classification for potato, tomato, and pepper**
 
 </div>
 
@@ -16,10 +16,10 @@
 
 ## 📖 Overview
 
-This project provides a robust, end-to-end deep learning solution designed to identify plant diseases in potato leaves. By analyzing an image of a potato leaf, the system can classify it into one of three categories:
-*   🔴 **Early Blight**
-*   🔴 **Late Blight**
-*   🟢 **Healthy**
+The classifier recognizes all 15 crop/disease folders in the PlantVillage dataset,
+including potato, tomato, and pepper diseases and healthy leaves. This helps the
+model distinguish other supported crops and conditions instead of forcing every
+image into a potato blight label.
 
 This ecosystem includes everything from the Jupyter notebooks used to train the TensorFlow model, to a scalable FastAPI backend, a React web interface, a React Native mobile application, and serverless deployment configurations on Google Cloud Platform (GCP).
 
@@ -122,12 +122,26 @@ npm run ios       # For iOS
 
 ---
 
-## 🧠 Training Your Own Model
+## 🧠 Training the Multi-class Model
 
-Want to retrain the model with new data? 
+Keep all 15 crop/disease directories inside `PlantVillage/`, then run:
+
+```bash
+python training/train_plant_disease_model.py
+```
+
+The script makes stratified train/validation/test splits for every folder, applies
+class weighting for imbalanced categories, and fine-tunes MobileNetV2. It writes
+the 15-class TensorFlow Lite model and its matching labels to `tf-lite-models/4.*`,
+then reports held-out accuracy and per-class recall. The API serves this model.
+The first run downloads the MobileNetV2 ImageNet weights.
+
+The Jupyter notebooks below are retained for the original potato-only experiments;
+use a separate dataset copy for them so the 15-class `PlantVillage/` folder stays
+intact for the current trainer.
 
 1. Download the raw dataset from [Kaggle: Plant Village](https://www.kaggle.com/arjuntejaswi/plant-village).
-2. Extract the dataset and keep *only* the potato-related folders.
+2. For these legacy notebooks only, keep the potato-related folders in that copy.
 3. Launch Jupyter:
    ```bash
    jupyter notebook
@@ -146,13 +160,15 @@ cd api
 ```
 
 ### Option A: Standard FastAPI (Development)
-Loads the TensorFlow model directly in Python. Excellent for testing.
+Loads `tf-lite-models/4.tflite` and its matching labels directly in Python.
 ```bash
 uvicorn main:app --reload --host 0.0.0.0
 ```
 
 ### Option B: TensorFlow Serving (Production)
-For high-throughput, enterprise-grade serving.
+For high-throughput serving, deploy the same 15-class model behind the endpoint
+configured in `api/main-tf-serving.py`. Its output count must match
+`tf-lite-models/4.labels.json`.
 
 1. Prepare the config file:
    ```bash

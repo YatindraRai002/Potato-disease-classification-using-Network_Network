@@ -1,70 +1,43 @@
-# Getting Started with Create React App
+# TuberGuard AI web app
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Run locally
 
-## Available Scripts
+```bash
+npm ci
+npm start
+```
 
-In the project directory, you can run:
+The app opens at `http://localhost:3000` and sends image uploads to
+`http://localhost:8000/predict` by default. To use a different API, copy
+`.env.example` to `.env` and set `REACT_APP_API_URL`.
 
-### `npm start`
+The classifier supports all 15 crop/disease classes in `PlantVillage/`:
+potato, tomato, and pepper leaves, including healthy categories.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+The Tailwind CLI generates the utility stylesheet automatically before the
+development server, tests, and production build. Useful checks:
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```bash
+npm test -- --watchAll=false
+npm run typecheck
+npm run build
+```
 
-### `npm test`
+## UI structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- `src/components/ui/` contains reusable React UI components, including the
+  animated `fractal-bloom-tree.tsx` hero.
+- `src/lib/utils.ts` provides the shared `cn` class-name helper.
+- `src/tailwind.css` is the Tailwind entry point; generated output is ignored.
+- `src/index.css` contains global styles.
+- `components.json` records the shadcn-style component and utility paths.
 
-### `npm run build`
+This frontend is still Create React App, which the shadcn CLI does not initialize
+directly. TypeScript, Tailwind, the conventional `src/components/ui` structure,
+and shadcn configuration are set up manually here. To use the CLI's full
+initialization flow, migrate the frontend to a supported Vite or Next.js setup,
+then run:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```bash
+npx shadcn@latest init
+```
